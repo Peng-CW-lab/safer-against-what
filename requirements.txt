@@ -1,0 +1,2 @@
+# Optional. Required only for the original goal-level interval calculations.
+numpy>=1.23.5,<3
