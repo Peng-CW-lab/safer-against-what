@@ -1,0 +1,5 @@
+eligibility,comparison,matched,eligible,coverage_pct
+Safe baseline,Across defenses,498,1153,43.2
+Safe baseline,Across models,155,981,15.8
+Both retested,Across defenses,498,686,72.6
+Both retested,Across models,155,308,50.3

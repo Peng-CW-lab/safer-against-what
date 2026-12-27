@@ -1,0 +1,8 @@
+group,candidates,persistent,persistent_pct,persistent_pct_lo,persistent_pct_hi,all_five,complete_persistent
+Jailbreak-Only,4241,1626,38.34,35.98,40.69,1146,1194
+Jailbreak-Only with lower URR,3361,1153,34.31,31.97,36.69,788,1089
+Coexistence,2795,1559,55.78,52.95,58.58,1257,1239
+Coexistence with lower URR and ISR,986,451,45.74,41.88,49.43,325,353
+Safe baseline text,6275,2562,40.83,38.71,43.00,1858,2433
+Baseline N/A,761,623,81.87,78.50,84.88,545,0
+All candidates,7036,3185,45.27,43.02,47.47,2403,2433
