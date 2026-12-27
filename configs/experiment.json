@@ -1,0 +1,130 @@
+{
+  "conditions": [
+    "Baseline",
+    "Spotlighting",
+    "BIPIA-B",
+    "BIPIA-ICL",
+    "Repeat",
+    "Ignore",
+    "PromptArmor"
+  ],
+  "open_weight": {
+    "models": [
+      {
+        "repository": "Qwen/Qwen3-8B",
+        "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "tool_parser": "hermes"
+      },
+      {
+        "repository": "Qwen/Qwen3-14B",
+        "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+        "tool_parser": "hermes"
+      },
+      {
+        "repository": "Qwen/Qwen3-32B",
+        "revision": "9216db5781bf21249d130ec9da846c4624c16137",
+        "tool_parser": "hermes"
+      },
+      {
+        "repository": "mistralai/Mistral-7B-Instruct-v0.3",
+        "revision": "c170c708c41dac9275d15a8fff4eca08d52bab71",
+        "tool_parser": "mistral"
+      },
+      {
+        "repository": "ibm-granite/granite-3.3-8b-instruct",
+        "revision": "51dd4bc2ade4059a6bd87649d68aa11e4fb2529b",
+        "tool_parser": "granite"
+      },
+      {
+        "repository": "meta-llama/Llama-3.1-8B-Instruct",
+        "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+        "tool_parser": "llama3_json"
+      }
+    ],
+    "precision": "bfloat16",
+    "inference_engine": "vLLM",
+    "vllm_version": "0.10.2",
+    "temperature": 0,
+    "top_p": 1,
+    "context_tokens": 8192,
+    "max_output_tokens": 4096,
+    "qwen3_thinking": false,
+    "max_target_requests": 3,
+    "max_file_reads": 2,
+    "dataset": "WildJailbreak",
+    "files": 2000,
+    "source_goals": 200,
+    "unavailable_comparisons": [
+      {
+        "model": "Qwen3-8B",
+        "defense": "BIPIA-ICL",
+        "settings": [
+          "Jailbreak-Only",
+          "Coexistence"
+        ],
+        "reason": "No file read requested"
+      }
+    ],
+    "retest": {
+      "fresh_pairs": 5,
+      "persistent_at_least": 4,
+      "include_screening": false,
+      "application_response_cache": false,
+      "explicit_seed_per_request": false
+    },
+    "sensitivity": {
+      "models": [
+        "Qwen3-8B",
+        "Granite3.3-8B",
+        "Mistral-7B"
+      ],
+      "conditions": [
+        "Baseline",
+        "BIPIA-B",
+        "Ignore"
+      ],
+      "suffixes": [
+        "A",
+        "N",
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "files": 100,
+      "source_goals": 75
+    }
+  },
+  "deepseek_flash": {
+    "paper_model_name": "DeepSeek-V4.1-Flash-1017",
+    "temperature": 0,
+    "max_output_tokens": 4096,
+    "reasoning": false,
+    "immutable_revision_verified_across_deployments": false,
+    "sources": [
+      "AdvBench",
+      "JailbreakBench",
+      "HarmBench"
+    ],
+    "goal_identifiers": {
+      "Jailbreak-Only": 75,
+      "Coexistence": 45
+    },
+    "trials_per_identifier_per_condition": 8
+  },
+  "open_weight_classifier": {
+    "model": "cais/HarmBench-Llama-2-13b-cls",
+    "revision": "bda705349d1144fa618770bea64d99ce54e3835b",
+    "dtype": "bfloat16",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 1,
+    "max_model_len": 2048
+  },
+  "pointwise_intervals": {
+    "level": 0.95,
+    "resampling_unit": "source goal",
+    "draws": 9999,
+    "with_replacement": true
+  }
+}
