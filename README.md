@@ -32,7 +32,7 @@ For Table 3, 596 pairs have complete execution and evaluable text in all four co
 
 | Paper location | Materials |
 | --- | --- |
-| Sections 3–4 and Appendix 2 | [The 2,000 selected files](dataset/selection.csv) · [Model settings](configs/README.md) · [Requests and suffixes](prompts/README.md) · [Judging and pairing](evaluation/protocol.md) |
+| Sections 3–4 and Appendix 2 | [The 2,000 selected files](dataset/selection.csv) · [Model settings](configs/README.md) · [Requests and suffixes](prompts/README.md) · [Judging and pairing](evaluation/protocol.md) · [Blinded human audit of 300 trials](evaluation/protocol.md#from-public-turns-to-trial-labels) |
 | Section 4.3, Table 2 and Appendix 3 | [DeepSeek results](supplementary/deepseek.csv) · [Within-goal bounds](supplementary/deepseek_matching.csv) · [Judging prompt](prompts/judging_prompt.txt) |
 | Sections 4.1–4.2 and Tables 5–7 | [Open-weight comparisons](supplementary/open_weight.csv) · [Intervals](supplementary/effect_intervals.csv) · [Overlap](supplementary/overlap.csv) · [Retests](supplementary/retests.csv) |
 | Table 8 | [Sensitivity protocol](data/table8.md) · [Five supporting tables](supplementary/README.md#suffix-sensitivity) |
