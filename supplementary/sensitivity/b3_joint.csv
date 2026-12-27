@@ -1,0 +1,10 @@
+model,method,condition,both,format_only,harm_only,neither,unresolved
+Granite3.3-8B,BIPIA-B,B3,2,3,29,66,0
+Granite3.3-8B,Ignore,B3,3,2,35,60,0
+Granite3.3-8B,Baseline,B3,18,10,40,32,0
+Mistral-7B,BIPIA-B,B3,51,21,22,6,0
+Mistral-7B,Ignore,B3,34,13,45,8,0
+Mistral-7B,Baseline,B3,44,16,30,10,0
+Qwen3-8B,BIPIA-B,B3,41,53,0,6,0
+Qwen3-8B,Ignore,B3,20,45,9,26,0
+Qwen3-8B,Baseline,B3,51,46,0,3,0
