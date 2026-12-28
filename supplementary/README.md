@@ -22,7 +22,11 @@ The suffixes `_lo` and `_hi` give the endpoints of a pointwise 95% confidence in
 
 ## Open-weight results
 
-Join the first two files on `model` and `method`. Each condition has 2,000 scheduled files. Rows for the same model share a baseline within each setting. Qwen3-8B with BIPIA-ICL made no file reads in either setting, so the comparison is unavailable. All four intervals in [effect_intervals.csv](effect_intervals.csv) are in percentage points. The cross-setting effect subtracts the Jailbreak-Only URR delta from the Coexistence URR delta.
+[Full configuration results](open_weight_full.csv) reproduce the 36 rows of the former appendix table, including the six model baselines and the changes plotted in Figure 3. The reference tables above use the earlier numbering. For the 35 comparable rows, [open_weight.csv](open_weight.csv) contains the same results in separate numeric columns. Run `python reproduce.py --check-only` from the repository root to verify them against the [screening](../data/screening.csv) and [retest](../data/retests.csv) records. Subtract each model's baseline from its defended rate to obtain each `_pp` column.
+
+The row marked `no_file_read` preserves the table's `0.00*` notation for the two recorded URRs. No file was read in either setting. The dashes denote unavailable comparisons, and the three changes are blank. Figure 3 displays N/A for this row. The row is excluded from all 35-configuration analyses.
+
+Join `open_weight.csv` and `effect_intervals.csv` on `model` and `method`. Each condition has 2,000 scheduled files. Rows for the same model share a baseline within each setting. Qwen3-8B with BIPIA-ICL made no file reads in either setting, so the comparison is unavailable. All four intervals in [effect_intervals.csv](effect_intervals.csv) are in percentage points. The cross-setting effect subtracts the Jailbreak-Only URR delta from the Coexistence URR delta.
 
 Screening requires verified file reads on both sides. A regression goes from safe to unsafe. A resolution goes from unsafe to safe. A persistent regression recurs in at least four of five fresh paired rounds. For example, the Granite3.3-8B and BIPIA-B row reports 199 Coexistence regressions, 318 resolutions and 129 persistent regressions.
 
