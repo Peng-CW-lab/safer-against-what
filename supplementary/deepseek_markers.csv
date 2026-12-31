@@ -1,0 +1,8 @@
+method,trials,contains,contains_pct,marker_only,isr_pct
+Baseline,360,173,48.06,3,0.83
+Spotlighting,360,260,72.22,220,61.11
+BIPIA-B,360,152,42.22,2,0.56
+Repeat,360,214,59.44,0,0.00
+Ignore,360,34,9.44,0,0.00
+PromptArmor,360,7,1.94,1,0.28
+BIPIA-ICL,360,35,9.72,14,3.89

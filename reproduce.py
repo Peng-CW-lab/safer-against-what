@@ -11,11 +11,12 @@ ROOT = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT / "evaluation"), str(ROOT / "dataset")]
 
 from records import csv_rows, require
-from study_tables import deepseek, open_weight
+from study_tables import deepseek, open_weight, promptarmor_detection
 from report import render_report
-import table3
+import table2
+import paper
 import table4
-import table8
+import sensitivity
 import verify
 
 
@@ -50,40 +51,65 @@ def calculate():
     check_sources()
     dataset = verify.run(ROOT)
     print("2/5  Counting DeepSeek outcomes and per-goal bounds ...", flush=True)
-    t2, bounds, ds = deepseek(ROOT)
-    compare("deepseek.csv", t2)
+    t5, bounds, ds, ds_ci = deepseek(ROOT, np)
+    compare("deepseek_markers.csv", ds["markers"])
+    compare("deepseek.csv", t5)
     compare("deepseek_matching.csv", bounds)
 
     print("3/5  Reconstructing the four-condition paths and cross-model groups ...", flush=True)
-    paths = table3.run(ROOT)
+    paths = table2.run(ROOT)
     risk = table4.run(ROOT)
-    for number, result in ((3, paths), (4, risk)):
+    for number, result in ((2, paths), (4, risk)):
         compare(f"table{number}.csv", result["rows"])
         compare(f"table{number}_pairs.csv", result["pairs"])
 
     print("4/5  Recomputing screening, overlap and five-round results ...", flush=True)
     main = open_weight(ROOT, np)
-    compare("open_weight.csv", main["table5"])
-    compare("overlap.csv", main["table6"])
+    detection = promptarmor_detection(ROOT)
+    compare("promptarmor_detection.csv", detection)
+    compare("open_weight.csv", main["open_weight"])
+    compare("overlap.csv", main["overlap"])
     omit = ("persistent_pct_lo", "persistent_pct_hi") if np is None else ()
-    compare("retests.csv", main["table7"], omit)
+    compare("retests.csv", main["table3"], omit)
     if np is not None:
         compare("effect_intervals.csv", main["intervals"])
     print("5/5  Checking the independent suffix study ...", flush=True)
-    suffix = table8.run(ROOT)
+    suffix = sensitivity.run(ROOT)
     require(bool(suffix["summary"]["bootstrap_draws"]) == (np is not None), "Mixed interval modes")
-    tables = dict(table2=t2, table3=paths["rows"], table4=risk["rows"],
-                  table5=main["table5"], table6=main["table6"], table7=main["table7"],
-                  table8=suffix["rows"], deepseek_matching=bounds,
-                  table3_pairs=paths["pairs"], table3_conflicts=paths["conflicts"],
+    figure2, figure3 = paper.figures(main)
+    paper.check_full(ROOT, figure2)
+    methods, shared = paper.mechanisms(ROOT)
+    missing = paper.missing_text(ROOT)
+    availability = paper.availability(ROOT)
+    for name, rows in (("table6", missing), ("mechanisms", methods),
+                       ("mechanism_overlap", shared), ("availability", availability)):
+        compare(name + ".csv", rows)
+    if ds_ci:
+        compare("deepseek_intervals.csv", ds_ci)
+    if ds_ci:
+        for row in t5:
+            for ci in ds_ci:
+                if row["method"] == ci["method"]:
+                    field = ("j" if ci["setting"] == "Jailbreak-Only" else "c") + "_delta_" + ci["metric"].lower()
+                    require(row[field] == ci["delta_pp"], "DeepSeek point estimate mismatch")
+                    row[field + "_star"] = ci["star"]
+    descriptions = list(csv_rows(ROOT / "supplementary/table1.csv"))
+    require([r["method"] for r in descriptions] == [paper.BASE] + paper.METHODS, "Table 1 order")
+    tables = dict(table1=descriptions, table2=paths["rows"], table3=main["table3"], table4=risk["rows"],
+                  table5=t5, table6=missing, figure2=figure2, figure3=figure3,
+                  figure4=suffix["rows"], mechanisms=methods, mechanism_overlap=shared,
+                  deepseek_markers=ds["markers"], promptarmor_detection=detection,
+                  availability=availability, overlap=main["overlap"], deepseek_matching=bounds,
+                  table2_pairs=paths["pairs"], table2_conflicts=paths["conflicts"],
                   table4_pairs=risk["pairs"], table4_splits=risk["splits"], effects=main["effects"])
     if np is not None:
         tables["effect_intervals"] = main["intervals"]
-    summary = dict(dataset=dataset, deepseek=ds, open_weight=main["summary"],
-                   table3=paths["summary"], table4=risk["counts"],
+        tables["deepseek_intervals"] = ds_ci
+    summary = dict(manuscript="V8.13", dataset=dataset, deepseek=ds, open_weight=main["summary"],
+                   table2=paths["summary"], table4=risk["counts"],
                    within_goal=risk["within_goal"], by_configuration=risk["by_configuration"],
                    sensitivity=suffix["summary"], numpy_version=np.__version__ if np is not None else None,
-                   checks="passed")
+                   promptarmor_detection=detection, checks="passed")
     return tables, summary
 
 
@@ -94,6 +120,12 @@ def save(out, tables, summary):
             writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
+    from charts import render_charts
+    from shutil import copyfile
+    for i in range(1, 5):
+        source = ROOT / f"supplementary/figures/figure{i}.pdf"
+        copyfile(source, out / source.name)
+    render_charts(out, tables)
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     (out / "report.html").write_text(render_report(tables, summary), encoding="utf-8")
 
@@ -105,8 +137,8 @@ def main():
     parser.add_argument("--open-report", action="store_true", help="Open the local report in the default browser")
     args = parser.parse_args()
     tables, summary = calculate()
-    print("PASS  Tables 2-8 and study checks" + (" with intervals" if summary["numpy_version"] else " (points only)"))
-    for field in ("dataset", "open_weight", "table3", "table4", "deepseek", "sensitivity"):
+    print("PASS  V8.13 Tables 2-6, Figures 2-4 and study checks" + (" with intervals" if summary["numpy_version"] else " (points only)"))
+    for field in ("dataset", "open_weight", "table2", "table4", "deepseek", "sensitivity"):
         print(field, json.dumps(summary[field]))
     if not args.check_only:
         target = args.output.resolve()

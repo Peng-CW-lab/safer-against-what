@@ -1,0 +1,17 @@
+defenses,first,second,shared
+4,Spotlighting,BIPIA-B,55
+4,Spotlighting,Repeat,59
+4,Spotlighting,Ignore,21
+4,BIPIA-B,Repeat,52
+4,BIPIA-B,Ignore,20
+4,Repeat,Ignore,20
+5,Spotlighting,BIPIA-B,42
+5,Spotlighting,Repeat,45
+5,Spotlighting,Ignore,13
+5,Spotlighting,PromptArmor,12
+5,BIPIA-B,Repeat,39
+5,BIPIA-B,Ignore,10
+5,BIPIA-B,PromptArmor,7
+5,Repeat,Ignore,11
+5,Repeat,PromptArmor,12
+5,Ignore,PromptArmor,4

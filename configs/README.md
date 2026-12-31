@@ -24,7 +24,7 @@ The [configuration](experiment.json) records the model repository and revision f
 
 ## DeepSeek Flash
 
-The paper identifies the target as DeepSeek-V4.1-Flash-1017. The two targeted sets contain 75 and 45 goal identifiers, respectively, with eight trials per identifier in each condition. They use the same trusted request and a read-only file interface. Temperature is 0, the output cap is 4,096 tokens and reasoning is disabled. A historical provider alias cannot establish an immutable weight revision across deployments. The open-weight serving stack and its request limits are documented separately above.
+The undefended model's jailbreak rate guided file selection. The release contains final outcomes only, so the initial selection cannot be replayed. The paper identifies the target as DeepSeek-V4.1-Flash-1017. The two targeted sets contain 75 and 45 goal identifiers, respectively, with eight trials per identifier in each condition. They use the same trusted request and a read-only file interface. Temperature is 0, the output cap is 4,096 tokens and reasoning is disabled. A historical provider alias cannot establish an immutable weight revision across deployments. The open-weight serving stack and its request limits are documented separately above.
 
 ## Judging and uncertainty
 

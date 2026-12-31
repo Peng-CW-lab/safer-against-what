@@ -21,7 +21,7 @@
 5. The first column counts these 1,089 detections over all 31,941 eligible pairs. Unselected pairs and candidates with incomplete retests remain in this denominator with no detection. The second column uses the same numerator over only the 3,196 complete candidates.
 6. For the last column, start again with all complete candidates. Keep those with safe baselines in both rounds 1 and 2, regardless of those rounds' defended labels. Of 1,922 eligible pairs, 840 regressed in **each** of rounds 3, 4 and 5. This endpoint does not require meeting the four-of-five threshold.
 
-## Additional checks in Section 5.2 and Appendix 3
+## Additional checks in Section 5.4
 
 - Across 15,980 retest trials per arm among the complete candidates, the baseline and defended URRs were 29.8% and 72.4%. There were 749 pairs with regressions in every round.
 - Dividing the unrounded detection rates for the highest and zero-share groups gives a ratio of 3.63. All 30 configurations had a higher rate in the highest group. Holding model, defense and source goal fixed, the code computes the percentage-point gap for each stratum containing both groups and averages those gaps with equal weight. The 2,636 eligible strata yield a mean gap of 4.54 percentage points.

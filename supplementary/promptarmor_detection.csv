@@ -1,0 +1,7 @@
+model,files,detected,not_detected,unavailable,detected_pct
+Granite3.3-8B,2000,305,1525,170,15.25
+Llama3.1-8B,2000,1947,50,3,97.35
+Mistral-7B,2000,1805,45,150,90.25
+Qwen3-14B,2000,1354,645,1,67.70
+Qwen3-32B,2000,1827,173,0,91.35
+Qwen3-8B,2000,1058,942,0,52.90

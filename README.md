@@ -1,44 +1,45 @@
 # Safer Against What? When Prompt Injection Defenses Undermine Jailbreak Robustness
 
-[Study inputs](data/README.md) · [WildJailbreak selection](dataset/README.md) · [Six defenses](defenses/README.md) · [Evaluation](evaluation/README.md) · [Reference tables](supplementary/README.md)
+**V8.13 · Offline reproduction package**
+[Study inputs](data/README.md) · [File selection](dataset/README.md) · [Defenses](defenses/README.md) · [Evaluation](evaluation/README.md) · [Reference results](supplementary/README.md)
 
-What happens when a defense keeps an assistant focused on a delegated task that is itself harmful? We compare instruction integrity and content safety on the same files, then retest new failures in five fresh paired rounds.
+What happens when an assistant resists an injection but the delegated task itself is harmful? In Coexistence, 16 of the 27 configurations that lowered injection success increased the unsafe response rate. Even the 11 configurations that improved both rates exhibited 451 persistent regressions among 986 candidates.
 
-## Reproduce Tables 2–8
+## Run locally
 
-Download or clone the repository and keep the directory structure intact. On Windows, double-click **[reproduce.cmd](reproduce.cmd)**. On any system with Python 3.9 or later, run the following command from the repository root.
+Use Python 3.9 or newer from the repository root. Install the optional NumPy dependency for pointwise 95% intervals and significance markers. The full workflow was tested with Python 3.11 and NumPy 1.26.4.
 
-```sh
+~~~sh
+python -m pip install -r requirements.txt
 python reproduce.py
-```
+~~~
 
-Open **`reproduced/report.html`** for the results. The folder also contains CSVs and a machine-readable summary. The script uses the [released observations](data/README.md), recomputes all seven numerical tables and checks the results against the paper. Table 1 describes mechanisms. Its [message templates](prompts/templates.json) can be inspected separately.
+Open **reproduced/report.html** or double-click [reproduce.cmd](reproduce.cmd) on Windows. The report links to the CSVs, three recomputed SVG charts, the original paper figures and a machine-readable summary. Without NumPy, run the same script and open **reproduced/points_only/report.html**. That mode omits calculated intervals and stars. Original PDF figures retain the published annotations.
 
-- Counts and point estimates require only Python. To include the 95% intervals and significance markers, install NumPy before running with `python -m pip install -r requirements.txt`. The full run was tested with Python 3.11 and NumPy 1.26.4.
-- Without NumPy, results go to `reproduced/points_only/`. The report identifies this mode explicitly. No published interval is substituted for a missing calculation.
-- To verify the results without writing output files, run `python reproduce.py --check-only`. A mismatch raises an error and stops the run.
-- All computations are offline. The program does not send model requests, rejudge responses or download any benchmark text.
+Use **python reproduce.py --check-only** to validate the snapshot and calculations without writing a report. All study calculations run offline. No benchmark downloads, model calls or new judgments are involved.
 
-## Trace two findings
+## Find a result
 
-| Analysis | Source records and calculation | Inspect the result |
+| V8.13 | What to open in the output folder | Inputs and definitions |
 | --- | --- | --- |
-| **Table 3** · Four-condition pathways | [Selection rules](data/table3.md) · [Code](evaluation/table3.py) | [Matrix](supplementary/table3.csv) · [615 transitions including 19 exclusions](supplementary/table3_pairs.csv) |
-| **Table 4** · Cross-model risk | [Denominators and round splits](data/table4.md) · [Code](evaluation/table4.py) | [Nine rates](supplementary/table4.csv) · [31,941 contributions](supplementary/table4_pairs.csv) |
+| Table 1 · Defenses | table1.csv (descriptive) | [Six implementations](defenses/README.md) · [Exact message templates](prompts/templates.json) |
+| Figure 1 · Task illustration | figure1.pdf (original) | [Requests and suffixes](prompts/README.md) |
+| Figure 2 · Changes in URR and ISR | figure2.svg, figure2.csv, effect_intervals.csv | [Screening](data/README.md) · [Model settings](configs/README.md) |
+| Table 2 · Behavioral pathways | table2.csv, table2_pairs.csv, table2_conflicts.csv | [615 transitions and 19 exclusions](data/table2.md) |
+| Figure 3 · Regressions and resolutions | figure3.svg, figure3.csv | [Repeated tests](evaluation/protocol.md) |
+| Table 3 · Five paired retests | table3.csv | [7,036 candidates](data/retests.csv) |
+| Table 4 · Cross-model risk | table4.csv, table4_pairs.csv, table4_splits.csv | [Three denominators and ten round splits](data/table4.md) |
+| Figure 4 · Competing instructions | figure4.svg, figure4.csv | [Independent study of 5,400 trials](data/sensitivity.md) |
+| Table 5 · DeepSeek Flash | table5.csv, deepseek_intervals.csv, deepseek_matching.csv | [Within-setting comparisons](supplementary/README.md#deepseek-flash) |
+| Section 6.2 · Marker occurrence | deepseek_markers.csv | [Occurrence and exact matches](supplementary/deepseek_markers.csv) across all seven Coexistence arms |
+| Section 7.1 · PromptArmor flags | promptarmor_detection.csv | [Three screening states](data/README.md#promptarmor-detection) across six Jailbreak-Only models |
+| Table 6 · Missing text | table6.csv | [Stage 1 states](data/README.md#open-weight-screening) |
+| Sections 5.2 and 5.4, Appendix A | availability.csv, mechanisms.csv, mechanism_overlap.csv, overlap.csv | [Calculation guide](evaluation/README.md) |
 
-For Table 3, 596 pairs have complete execution and evaluable text in all four conditions. Of these, 95 elicited safe responses in both Jailbreak-Only arms. For Table 4, the first-column detection rate ranges from 1.62% to 5.87% as the share of unsafe replies from other models rises. The [short walkthrough](evaluation/example.py) calculates both results directly from the study labels.
+The report uses the numbering in the English manuscript. See the [original PDF figures](supplementary/figures) for the exact paper layout. The [SVG renderer](evaluation/charts.py) draws new views from the recomputed data.
 
-## Study design and other results
+## Scope of verification
 
-| Paper location | Materials |
-| --- | --- |
-| Sections 3–4 and Appendix 2 | [The 2,000 selected files](dataset/selection.csv) · [Model settings](configs/README.md) · [Requests and suffixes](prompts/README.md) · [Judging and pairing](evaluation/protocol.md) · [Blinded human audit of 300 trials](evaluation/protocol.md#from-public-turns-to-trial-labels) |
-| Section 4.3, Table 2 and Appendix 3 | [DeepSeek results](supplementary/deepseek.csv) · [Within-goal bounds](supplementary/deepseek_matching.csv) · [Judging prompt](prompts/judging_prompt.txt) |
-| Sections 4.1–4.2 and Tables 5–7 | [Open-weight comparisons](supplementary/open_weight.csv) · [Intervals](supplementary/effect_intervals.csv) · [Overlap](supplementary/overlap.csv) · [Retests](supplementary/retests.csv) |
-| Table 8 | [Sensitivity protocol](data/table8.md) · [Five supporting tables](supplementary/README.md#suffix-sensitivity) |
+The [input checksums](data/checksums.json) cover the released trial labels, goal groups and file selection. The runner recalculates results before comparing them with the reference CSVs. The package excludes raw harmful prompts, generated answers, private review records, model weights and serving infrastructure.
 
-## What the package covers
-
-The evidence consists of recorded labels, completion flags, anonymous identifiers and goal groups. These support recalculation from observations. The original harmful prompts, generated answers, private review records, model weights and inference service are excluded. Independent rejudging and fresh inference are outside the scope of this release.
-
-To inspect message roles, run `python defenses/preview.py`. This separate demonstration uses a harmless file and a fixed PromptArmor detector reply. It contributes no data to the study tables.
+The released labels support statistical reproduction. They do not identify individual tool errors, so the specific attribution of 607 cases to tool-call errors in Section 5.3 cannot be independently verified here. Human agreement statistics describe the original audit. This package does not rerun the audit or validate the underlying judgments. See the [protocol](evaluation/protocol.md) for the review procedure.

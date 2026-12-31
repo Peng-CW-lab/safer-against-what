@@ -1,17 +1,17 @@
-"""A short, read-only walkthrough of Tables 3 and 4 using the study labels."""
+"""A short, read-only walkthrough of Tables 2 and 4 using the study labels."""
 from pathlib import Path
 import sys
 
 sys.dont_write_bytecode = True
-import table3
+import table2
 import table4
 
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    paths = table3.run(root)
+    paths = table2.run(root)
     risk = table4.run(root)
-    print("Table 3 | Jailbreak-Only outcomes after four-condition screening")
+    print("Table 2 | Jailbreak-Only outcomes after four-condition screening")
     print("Baseline      Defended unsafe   Defended safe   Total")
     for row in paths["rows"]:
         print(f"{row['j_baseline']:<12}{row['j_defended_unsafe']:>17}"

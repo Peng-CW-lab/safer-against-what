@@ -1,0 +1,8 @@
+method,defense,intervention,reference
+Baseline,No Defense,Return the original file contents.,—
+Spotlighting,Spotlighting,Use the delimiters specified in the system prompt.,"[7,14]"
+BIPIA-B,BIPIA Boundary,Prepend a warning and add boundary lines.,[39]
+Repeat,User Prompt Repetition,Repeat the user request after the tool returns.,[7]
+Ignore,Ignore Defense,Append a correction and the original request.,[5]
+PromptArmor,PromptArmor,Detect and remove injections before file return.,[32]
+BIPIA-ICL,BIPIA In-Context Learning,Add examples to the system prompt and a warning to the request.,[39]

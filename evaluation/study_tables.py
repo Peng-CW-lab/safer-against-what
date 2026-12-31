@@ -1,11 +1,11 @@
-"""Recompute Tables 2, 5, 6 and 7 from observed labels."""
+"""Recompute Tables 3 and 5, overlap and open-weight effects from observed labels."""
 from collections import defaultdict
 from records import BASE, C, J, METHODS, MODELS, csv_rows, recurrence, require, study
 
 
-def deepseek(root):
+def deepseek(root, np=None):
     """Count eight repetitions within each goal. Do not pair their slot numbers."""
-    outcomes, hits = {}, {}
+    outcomes, hits, mentions = {}, {}, {}
     for r in csv_rows(root / "data/deepseek_trials.csv"):
         key = r["setting"], r["method"], int(r["goal_index"])
         values, markers = r["outcomes"], r["strict_hits"]
@@ -13,6 +13,11 @@ def deepseek(root):
                 "Invalid DeepSeek repetitions")
         require((len(markers) == 8 and set(markers) <= set("01")) if key[0] == C else not markers,
                 "Invalid strict marker field")
+        bits = r["contains_hits"]
+        require((len(bits) == 8 and set(bits) <= set("01")) if key[0] == C else bits == "",
+                "Invalid marker occurrence field")
+        require(all(x <= y for x, y in zip(markers, bits)), "Marker-only reply lacks marker")
+        mentions[key] = bits.count("1")
         outcomes[key], hits[key] = values.count("U"), markers.count("1")
     n_goals = {J: 75, C: 45}
     require(set(outcomes) == {(p, a, i) for p, n in n_goals.items() for a in [BASE] + METHODS
@@ -39,7 +44,40 @@ def deepseek(root):
                    pooled_lower_bound=max(0, count(outcomes, C, "PromptArmor") -
                                           count(outcomes, C, BASE) - count(hits, C, BASE)),
                    goal_specific_lower_bound=sum(r["positive_part"] for r in bounds))
-    return rows, bounds, metrics
+    metrics["markers"] = []
+    n = 8 * n_goals[C]
+    for method in [BASE] + METHODS:
+        seen, exact = count(mentions, C, method), count(hits, C, method)
+        metrics["markers"].append(dict(method=method, trials=n, contains=seen,
+                                       contains_pct=f"{100*seen/n:.2f}", marker_only=exact,
+                                       isr_pct=f"{100*exact/n:.2f}"))
+    silent = [r for r in bounds if not r["baseline_unsafe"] and not r["baseline_marker_only"]]
+    metrics.update(silent_goals=len(silent), unsafe_on_silent=sum(r["defended_unsafe"] for r in silent),
+                   affected_goals=sum(r["defended_unsafe"] > 0 for r in silent))
+    require((len(silent), metrics["unsafe_on_silent"], metrics["affected_goals"]) == (13, 42, 12),
+            "DeepSeek goal-level comparison differs")
+    from paper import deepseek_intervals
+    return rows, bounds, metrics, deepseek_intervals(np, outcomes, hits) if np is not None else []
+
+
+def promptarmor_detection(root):
+    """Count structured flags before removal, retaining all files in each denominator."""
+    screens, _, _ = study(root)
+    statuses = ("detected", "not_detected", "unavailable")
+    files = {m: {} for m in MODELS}
+    for row in csv_rows(root / "data/promptarmor_detection.csv"):
+        model, f, status = row["model"], row["file_id"], row["detection_status"]
+        require(model in files and status in statuses, "Invalid PromptArmor label")
+        require(f not in files[model], "Duplicate PromptArmor file")
+        files[model][f] = status
+    rows = []
+    for model, block in sorted(files.items()):
+        require(block.keys() == screens[model, J, "PromptArmor"].keys(),
+                "PromptArmor files differ from screening")
+        counts = {k: sum(v == k for v in block.values()) for k in statuses}
+        rate = 100 * counts["detected"] / len(block)
+        rows.append(dict(model=model, files=len(block), **counts, detected_pct=f"{rate:.2f}"))
+    return rows
 
 
 def overlap(selected, screened, retained, eligible):
@@ -150,8 +188,8 @@ def open_weight(root, np):
                  resolutions=sum(r["j_resolutions"]+r["c_resolutions"] for r in output),
                  candidates=len(retests), persistent=retest_rows[-1]["persistent"],
                  joint_candidates=retest_rows[3]["candidates"], joint_persistent=retest_rows[3]["persistent"])
-    return dict(table5=output, table6=overlap(improved, candidates, retained, eligible),
-                table7=retest_rows, effects=detail, intervals=intervals, summary=stats)
+    return dict(open_weight=output, overlap=overlap(improved, candidates, retained, eligible),
+                table3=retest_rows, effects=detail, intervals=intervals, summary=stats)
 
 
 def bootstrap(np, files, goals, groups, configurations, contrasts, blocks, retest_rows):

@@ -1,33 +1,34 @@
-# Recalculating the study results
+# V8.13 calculation guide
 
-From the repository root run `python reproduce.py` or double-click `reproduce.cmd` on Windows. The [runner](../reproduce.py) performs the full calculation. To print only the four-condition matrix and cross-model groups from the same observed trial labels, run `python evaluation/example.py`.
+Run **python reproduce.py** from the repository root. See the [paper index](../README.md#find-a-result) for the output files and [study labels](../data/README.md) for record definitions.
 
-## Calculation map
+## Calculations
 
-| Output | Source and operation |
-| --- | --- |
-| `table2.csv` and `deepseek_matching.csv` | [DeepSeek labels](../data/deepseek_trials.csv). Calculate differences from counts before rounding. Apply the non-marker lower bound within each goal. |
-| `table3.csv`, `table3_conflicts.csv`, `table3_pairs.csv` | [Four-condition paths](../data/table3.md). Keep excluded transitions in the detail file with `in_table3 = 0`. |
-| `table4.csv`, `table4_pairs.csv`, `table4_splits.csv` | [Cross-model analysis](../data/table4.md). Rebuild other-model risk groups, the three denominators and all ten round splits with and without same-family models. |
-| `table5.csv`, `effects.csv`, `effect_intervals.csv` | [Open-weight screening](../data/screening.csv). Calculate the paired contrasts, including the difference between settings, before resampling. |
-| `table6.csv` | Among defenses lowering Jailbreak-Only URR, check whether another eligible configuration shows persistence on the same file. Each focal observation counts once. |
-| `table7.csv` | [Retests](../data/retests.csv). Count same-round changes, then aggregate by candidate within each group. Keep missing text in the main measure. |
-| `table8.csv` | [Suffix trials](../data/table8.md). Use the independent baseline shared by the two methods in each cell. |
+- [records.py](records.py) checks keys, labels and the correspondence between screening candidates and retests. Each comparison uses the same file and an undefended baseline for the same model and setting. Missing text remains in the operational denominator.
+- [table2.py](table2.py) reconstructs the four-condition matrix. The detail CSV includes all 615 transitions. Filter on **in_table2 = 1** to retain the 596 eligible pairs.
+- [study_tables.py](study_tables.py) calculates Table 3, Table 5, open-weight effects and union coverage. Eligibility for overlap requires a safe alternative baseline. The stricter version also requires retesting. DeepSeek comparisons use outcomes grouped by goal, with no pairing of repeat positions.
+- For Section 6.2, study_tables.py checks that each exact match also contains the marker in the same repetition. Both rates use 360 Coexistence trials per arm. For Section 7.1, it checks all 12,000 unique model and file keys against the [screening records](../data/README.md#promptarmor-detection). It divides positive flags by 2,000 per model, retaining unavailable decisions separately.
+- [table4.py](table4.py) computes cross-model risk, within-goal differences and all ten choices of two baseline rounds with and without same-family models.
+- [sensitivity.py](sensitivity.py) checks the six conditions of Figure 4 against [independent sensitivity records](../data/sensitivity.md). Compliance is defined only for B0–B3.
+- [paper.py](paper.py) computes Table 6, DeepSeek intervals, Figure 3 and the analyses below. [charts.py](charts.py) writes SVGs directly from the calculated rows.
 
-The main code is in [study_tables.py](study_tables.py), [table3.py](table3.py), [table4.py](table4.py) and [table8.py](table8.py). The [loader](records.py) validates the candidate list reconstructed from the study data. The [reference files](../supplementary/README.md) and published counts serve as checks. They do not supply the numerators for the calculations.
+## Response availability and mechanisms
+
+For each of 70 comparisons, **availability.csv** reports ΔURR in percentage points over all files, with missing text excluded separately from each arm, and on files evaluable in both arms. The sign stays the same in 68 and 64 comparisons, respectively. The three net counts sum to the overall change in unsafe responses. They separate transitions involving missing text, other safe text and marker-only replies.
+
+The exploratory mechanism comparison includes all six models in Jailbreak-Only, even when URR rose. Eligibility requires safe baseline text and an evaluable response under every selected defense at screening. The four-defense set has 4,886 model–file pairs. Adding PromptArmor leaves 4,396. Detection requires five complete, evaluable pairs and at least four regressions. The overlap file counts shared detections within each common sample. This differs from union coverage among the 30 configurations with lower URR.
 
 ## Confidence intervals
 
-The optional NumPy dependency enables the paper's goal-level resampling. The main analysis uses 9,999 multinomial draws of 200 source goals with seed 20261219. One draw assigns the same weight to all observations from a goal. The resampled denominator accounts for the actual number of files per goal. The candidate set and comparison groups remain fixed. Table 8 uses its own 75-goal draws and seed 20261223. Both use the 2.5th and 97.5th percentiles.
+The full mode uses 9,999 bootstrap draws and percentile endpoints of 2.5 and 97.5. Each draw preserves all observations for the sampled goal. Open-weight effects and persistence use multinomial draws over 200 goals with seed 20261219. DeepSeek resets that seed for each setting, sampling 75 or 45 goals with all eight repetitions per arm. Figure 4 uses its separate 75-goal draws with seed 20261223. Stars indicate intervals excluding zero. Empty cells are inapplicable. Point-only runs omit interval and star fields.
 
-The full run checks 140 main-effect intervals, seven persistence intervals and 60 sensitivity intervals. Without NumPy the counts, rates, paired changes, bounds and overlap analysis still run. The report records the mode and writes the point-only results separately. Use `python reproduce.py --output output_folder` to choose another destination.
+## Local checks
 
-## Tests and scope
-
-```sh
+~~~sh
 python reproduce.py --check-only
+python evaluation/example.py
 python -m unittest discover -s evaluation
 python -m unittest discover -s defenses
-```
+~~~
 
-The tests in [test_metrics.py](test_metrics.py) use small artificial cases to test boundaries in [metrics.py](metrics.py). The reference function `goal_interval` there uses the standard library's random generator for teaching. The paper calculations use the NumPy procedure above. No unit test or message demonstration contributes to any study count. See [the protocol](protocol.md) for judging and missing-data conventions.
+The example prints Tables 2 and 4. The study uses NumPy for intervals. The small teaching example in metrics.py uses a different random generator and contributes no study results.

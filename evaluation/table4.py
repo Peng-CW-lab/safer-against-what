@@ -157,7 +157,7 @@ def run(root):
     )
     within_goal, by_configuration = _gap(per_goal), _gap(per_config)
     if (within_goal["strata"], within_goal["mean_gap_points"]) != (2636, 4.54):
-        raise ValueError("Within-goal comparison differs from Appendix 3")
+        raise ValueError("Within-goal comparison differs from Section 5.4")
     if by_configuration["positive"] != 30:
         raise ValueError("The cross-model comparison does not hold in all 30 configurations")
     return dict(rows=rows, counts=counts, within_goal=within_goal,
